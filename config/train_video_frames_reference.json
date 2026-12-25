@@ -7,8 +7,7 @@
   "notes": [
     "Video classification with video frames. Avai backbones:",
     "inception_v3", "xception", "mobilenet_v2", "resnet50_places365",
-    "mobilenet_v3_large", "efficientnet_v2s", "efficientnet_v2b3",
-    "convnext_tiny_1k_224_fe", "movinet_a1_base"
+    "mobilenet_v3_large", "efficientnet_v2s", "efficientnet_v2b3"
   ],
   "trainer": {
     "save_dir": "checkpoints",

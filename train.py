@@ -22,7 +22,7 @@ from tensorflow.keras.callbacks import ModelCheckpoint, ReduceLROnPlateau
 from utils.common import read_json, write_json, recursively_get_file_paths, validate_data_paths
 from utils.common import init_obj
 from utils.models import IMAGE_SIZE, PREPROCESS_FUNCS, BACKBONE_MODELS
-from utils.model_builder import build_video_clsf_model, build_video_clsf_movinet_model
+from utils.model_builder import build_video_clsf_model
 
 
 class VideoClassifier():
@@ -141,12 +141,8 @@ class VideoClassifier():
             self.logger.info("Cold start training")
             model_name = f"{self.config["backbone"]}_video_clsf"
 
-            if "movinet" in self.config["backbone"]:
-                self.model = build_video_clsf_movinet_model(model_name, self.backbone_model, self.MAX_FRAMES,
-                                                            self.img_size, self.n_classes)
-            else:
-                self.model = build_video_clsf_model(model_name, self.backbone_model, self.MAX_FRAMES,
-                                                    self.img_size, self.gru_units, self.n_classes)
+            self.model = build_video_clsf_model(model_name, self.backbone_model, self.MAX_FRAMES,
+                                                self.img_size, self.gru_units, self.n_classes)
 
             self.optimizer = init_obj(
                 self.config, "optimizer", tf.keras.optimizers)

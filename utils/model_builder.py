@@ -1,4 +1,3 @@
-import tensorflow as tf
 from tensorflow.keras.models import Model
 from tensorflow.keras.layers import GRU, Dense, Input, TimeDistributed, Dropout
 
@@ -42,15 +41,3 @@ def build_video_clsf_masked_model(model_name, backbone_model, MAX_FRAMES, img_si
 
     model._name = model_name
     return Model([image_input, mask_input], output)
-
-
-def build_video_clsf_movinet_model(model_name, backbone_model, MAX_FRAMES, img_size, n_classes):
-    cnn = backbone_model(num_frames=MAX_FRAMES,
-                         img_size=img_size)
-
-    x = cnn.layers[-1].output
-    outputs = Dense(n_classes, activation="softmax", dtype="float32")(x)
-    model = tf.keras.models.Model(inputs=cnn.input, outputs=outputs)
-
-    model._name = model_name
-    return model
