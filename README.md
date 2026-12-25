@@ -43,6 +43,15 @@ conda activate tf_gpu
 while read requirement; do conda install --yes $requirement; done < requirements.txt
 ```
 
+To use Docker: (The image has Python 3.12 and the packages in `requirements.txt`, which include the cuda libs. The host needs only the NVIDIA driver and the NVIDIA Container Toolkit)
+
+The code is not in the image. Mount the repository, and run the commands of the next sections in the container:
+
+```shell
+docker build -t video_clsf_train .
+docker run --rm -it --gpus all --user "$(id -u):$(id -g)" -v "$PWD":/tensorflow_training video_clsf_train bash
+```
+
 ## Extract Video frames and save to npz files from videos
 
 The video data must be organized in the following format:

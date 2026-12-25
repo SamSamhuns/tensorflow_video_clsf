@@ -4,7 +4,6 @@ load_dotenv(".env")
 
 import os
 import io
-import copy
 import random
 import logging
 import argparse
@@ -12,7 +11,6 @@ import os.path as osp
 from datetime import datetime
 from contextlib import redirect_stdout
 
-import cv2
 import numpy as np
 
 import tensorflow as tf
@@ -20,7 +18,7 @@ from tensorflow.keras.utils import to_categorical
 from tensorflow.keras.callbacks import ModelCheckpoint, ReduceLROnPlateau
 
 from utils.common import read_json, write_json, recursively_get_file_paths, validate_data_paths
-from utils.common import init_obj
+from utils.common import init_obj, load_clip
 from utils.models import IMAGE_SIZE, PREPROCESS_FUNCS, BACKBONE_MODELS
 from utils.model_builder import build_video_clsf_model
 
@@ -161,39 +159,6 @@ class VideoClassifier():
         self.logger.info(model_summary)
         print(model_summary)
 
-    def data_generator_masked(self, data_paths, batch_size=32):
-        """Generate batches with images from video."""
-        img_size = IMAGE_SIZE[self.config["backbone"]]
-        while True:
-            random.shuffle(data_paths)
-            number_samples = len(data_paths)
-
-            for offset in range(0, number_samples, batch_size):
-                frames_batch = []
-                labels_batch = []
-                masks_batch = []
-                for fpath in data_paths[offset:offset + batch_size]:
-                    data = np.load(fpath)
-                    video_feats = data["arr"]
-                    video_feats = video_feats[:self.MAX_FRAMES]
-                    if len(video_feats) < self.MAX_FRAMES:
-                        diff = self.MAX_FRAMES - len(video_feats)
-                        w, h = video_feats.shape[1:3]
-                        zero_frames = np.zeros([diff, w, h, 3])
-                        video_feats = np.concatenate(
-                            [video_feats, zero_frames])
-
-                    masks_batch.append(np.asarray([1 if np.any(
-                        frame) else 0 for frame in video_feats], dtype=bool))
-                    preprocessed_frames = np.asarray(
-                        [self.preprocess_func(cv2.resize(frame, (img_size, img_size)))
-                         for frame in copy.deepcopy(video_feats)])
-                    frames_batch.append(preprocessed_frames)
-                    labels_batch.append(
-                        self.config["CLASS_NAME_TO_LABEL"][fpath.split("/")[-2]])
-                yield ((np.asarray(frames_batch), np.asarray(masks_batch)),
-                       to_categorical(labels_batch, num_classes=self.n_classes))
-
     def data_generator(self, data_paths, batch_size=32):
         """Generate batches with images from video."""
         while True:
@@ -204,19 +169,8 @@ class VideoClassifier():
                 frames_batch = []
                 labels_batch = []
                 for fpath in data_paths[offset:offset + batch_size]:
-                    data = np.load(fpath)
-                    video_feats = data["arr"]
-                    video_feats = video_feats[:self.MAX_FRAMES]
-                    if len(video_feats) < self.MAX_FRAMES:
-                        diff = self.MAX_FRAMES - len(video_feats)
-                        w, h = video_feats.shape[1:3]
-                        zero_frames = np.zeros([diff, w, h, 3])
-                        video_feats = np.concatenate(
-                            [video_feats, zero_frames])
-                    preprocessed_frames = np.asarray(
-                        [self.preprocess_func(cv2.resize(frame, (self.img_size, self.img_size)))
-                         for frame in copy.deepcopy(video_feats)])
-                    frames_batch.append(preprocessed_frames)
+                    frames_batch.append(load_clip(
+                        fpath, self.MAX_FRAMES, self.img_size, self.preprocess_func))
                     labels_batch.append(
                         self.config["CLASS_NAME_TO_LABEL"][fpath.split("/")[-2]])
                 yield np.asarray(frames_batch), to_categorical(labels_batch, num_classes=self.n_classes)

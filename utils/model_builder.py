@@ -20,24 +20,3 @@ def build_video_clsf_model(model_name, backbone_model, MAX_FRAMES, img_size, gru
 
     model._name = model_name
     return Model([input_layer], output)
-
-
-def build_video_clsf_masked_model(model_name, backbone_model, MAX_FRAMES, img_size, gru_units, n_classes):
-    cnn = backbone_model(
-        weights="imagenet",
-        include_top=False,
-        pooling="avg",
-        input_shape=(img_size, img_size, 3))
-
-    image_input = Input((MAX_FRAMES, img_size, img_size, 3))
-    mask_input = Input((MAX_FRAMES,), dtype="bool")
-    model = TimeDistributed(cnn)(image_input)
-    model = GRU(gru_units)(model, mask=mask_input)
-    model = Dense(gru_units // 2, activation="relu")(model)
-    model = Dropout(0.2)(model)
-    # import to set final dtype to float32 when using mixed_float16
-    output = Dense(n_classes, activation="softmax",
-                   dtype="float32")(model)
-
-    model._name = model_name
-    return Model([image_input, mask_input], output)

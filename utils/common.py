@@ -5,6 +5,9 @@ from pathlib import Path
 from functools import partial
 from collections import OrderedDict
 
+import cv2
+import numpy as np
+
 
 def read_json(fname):
     fname = Path(fname)
@@ -79,3 +82,15 @@ def validate_data_paths(data_paths, data_type="train"):
         raise FileNotFoundError(
             f"No data found for {data_type}. Please check the data dir or file paths.")
     print(f"Found {len(data_paths)} {data_type} samples.")
+
+
+def load_clip(fpath, max_frames, img_size, preprocess_func):
+    """
+    Load the frames of one video from the 'arr' element of an npz file.
+    Cut or pad with black frames to 'max_frames', then resize and preprocess each frame
+    """
+    frames = np.load(fpath)["arr"][:max_frames]
+    if len(frames) < max_frames:
+        zero_frames = np.zeros([max_frames - len(frames), *frames.shape[1:3], 3])
+        frames = np.concatenate([frames, zero_frames])
+    return np.asarray([preprocess_func(cv2.resize(frame, (img_size, img_size))) for frame in frames])
