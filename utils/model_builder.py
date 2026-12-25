@@ -3,32 +3,8 @@ from tensorflow.keras.models import Model
 from tensorflow.keras.layers import GRU, Dense, Input, TimeDistributed, Dropout
 
 
-class FeatureExtractor(tf.keras.Model):
-    """
-    Wrapper for tensorflow.keras.applications models
-    if they do not have the compute_output_shape method implemented
-    """
-
-    def __init__(self, backbone_model, **kwargs):
-        super(FeatureExtractor, self).__init__()
-        self.feat_ext = backbone_model(**kwargs)
-        self.feat_ext_output_shape = self.feat_ext.output_shape
-
-    def build(self, input_shape):
-        super(FeatureExtractor, self).build(input_shape)
-
-    def call(self, x, **kwargs):
-        input_shape = tf.shape(x)
-        out_tensor = self.feat_ext(x)
-        return tf.reshape(out_tensor, self.compute_output_shape(input_shape))
-
-    def compute_output_shape(self, input_shape):
-        return (input_shape[0], self.feat_ext_output_shape[-1])
-
-
 def build_video_clsf_model(model_name, backbone_model, MAX_FRAMES, img_size, gru_units, n_classes):
-    cnn = FeatureExtractor(
-        backbone_model,
+    cnn = backbone_model(
         weights="imagenet",
         include_top=False,
         pooling="avg",
@@ -48,8 +24,7 @@ def build_video_clsf_model(model_name, backbone_model, MAX_FRAMES, img_size, gru
 
 
 def build_video_clsf_masked_model(model_name, backbone_model, MAX_FRAMES, img_size, gru_units, n_classes):
-    cnn = FeatureExtractor(
-        backbone_model,
+    cnn = backbone_model(
         weights="imagenet",
         include_top=False,
         pooling="avg",
