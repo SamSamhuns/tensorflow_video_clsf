@@ -79,12 +79,6 @@ Train, val and test directories must contain files in npz format that contain an
 python train.py --cfg config/CFG_FILE.json
 ```
 
-The `resnet50_places365` backbone needs the model file `utils/places365/resnet50_places365.h5`, which is not in this repository. Keras 3 cannot load a SavedModel directory. Convert it with TensorFlow 2.15 or older:
-
-```shell
-python -c "import tensorflow as tf; tf.keras.models.load_model('SAVEDMODEL_DIR', compile=False).save('utils/places365/resnet50_places365.h5')"
-```
-
 Saved checkpoints will be present in `['trainer']['save_dir']` directory (By default `checkpoints`) along with the `config.json` file that was used for training.
 
 ## Test

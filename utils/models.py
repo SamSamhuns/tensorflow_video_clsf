@@ -8,16 +8,6 @@ except ImportError as e:
     print(e)
     EfficientNetV2S, EfficientNetV2B3 = None, None
     preprocess_input_efficientnetV2 = None
-# try import custom places265 resnet model
-try:
-    from .places365.resnet50 import \
-        load_resnet50_places365_model as ResNet50_Places365
-    from .places365.resnet50 import \
-        preprocess_input as preprocess_input_resnet50_places365
-except ImportError as e:
-    print(e)
-    ResNet50_Places365 = None
-    preprocess_input_resnet50_places365 = None
 
 # built-in applications models
 from tensorflow.keras.applications import \
@@ -55,8 +45,7 @@ IMAGE_SIZE = {
     "mobilenet_v3_large": 224,
     "xception": 299,
     "efficientnet_v2b3": 300,
-    "efficientnet_v2s": 384,
-    "resnet50_places365": 224}
+    "efficientnet_v2s": 384}
 
 PREPROCESS_FUNCS = {
     "inception_v3": preprocess_input_inception_v3,
@@ -64,8 +53,7 @@ PREPROCESS_FUNCS = {
     "mobilenet_v3_large": preprocess_input_mobilenet_v3,
     "xception": preprocess_input_xception,
     "efficientnet_v2b3": preprocess_input_efficientnetV2,
-    "efficientnet_v2s": preprocess_input_efficientnetV2,
-    "resnet50_places365": preprocess_input_resnet50_places365}
+    "efficientnet_v2s": preprocess_input_efficientnetV2}
 
 BACKBONE_MODELS = {
     "inception_v3": InceptionV3,
@@ -73,6 +61,5 @@ BACKBONE_MODELS = {
     "mobilenet_v3_large": MobileNetV3Large,
     "xception": Xception,
     "efficientnet_v2b3": EfficientNetV2B3,
-    "efficientnet_v2s": EfficientNetV2S,
-    "resnet50_places365": ResNet50_Places365
+    "efficientnet_v2s": EfficientNetV2S
 }
