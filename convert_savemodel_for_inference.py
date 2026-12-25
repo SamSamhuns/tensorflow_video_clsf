@@ -5,7 +5,7 @@ import os
 import argparse
 
 import tensorflow as tf
-from utils import IMAGE_SIZE, PREPROCESS_FUNCS
+from utils.models import PREPROCESS_FUNCS
 
 
 def parse_args():
@@ -30,7 +30,6 @@ def export_model(model_load_path, model_export_dir, backbone):
 
     model_export_dir = os.path.join(model_export_dir, backbone, "1/model.savedmodel")
     os.makedirs(model_export_dir, exist_ok=True)
-    img_size = IMAGE_SIZE[backbone]
     preprocess_func = PREPROCESS_FUNCS[backbone]
 
     class CustomModel(tf.Module):
@@ -38,7 +37,7 @@ def export_model(model_load_path, model_export_dir, backbone):
             super(CustomModel, self).__init__(**kwargs)
             self.model = model
 
-        @tf.function(input_signature=[tf.TensorSpec(shape=(None, 15, img_size, img_size, 3), dtype=tf.uint8)])
+        @tf.function(input_signature=[tf.TensorSpec(shape=model.inputs[0].shape, dtype=tf.uint8)])
         def update_signature(self, inp_images):  # inp_images is the input name
             # x = tf.image.central_crop(inp_images, 0.8)
             x = tf.cast(inp_images, tf.float32)

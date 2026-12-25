@@ -1,14 +1,19 @@
+import os.path as osp
+
 import numpy as np
 import tensorflow as tf
+
+MODEL_PATH = osp.join(osp.dirname(__file__), "resnet50_places365.h5")
 
 
 def load_resnet50_places365_model(input_shape, weights, include_top, pooling):
     """
-    Returns a resnet50 tf.keras.models.Model with an input_shape of (244, 224, 3)
+    Returns a resnet50 tf.keras.models.Model with an input_shape of (224, 224, 3)
+    README.md tells how to get the model file
     """
-    model = tf.keras.models.load_model(
-        "/home/ss3/josh/background/video_clsf/utils/places365/resnet50_places365", compile=True)
-    return model
+    model = tf.keras.models.load_model(MODEL_PATH, compile=False)
+    # Keras 2 files hold the output in a list, which TimeDistributed cannot use
+    return tf.keras.Model(model.inputs, model.outputs[0])
 
 
 def preprocess_input(image_rgb):

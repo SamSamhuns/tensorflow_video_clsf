@@ -67,7 +67,7 @@ class VideoClassifier():
 
         c_datetime = datetime.now().strftime(r"%Y%m%d_%H_%M_%S")
         self.models_save_path = osp.join(
-            config["trainer"]["save_dir"], f"{config["name"]}_{config["backbone"]}_{c_datetime}")
+            config["trainer"]["save_dir"], f"{config['name']}_{config['backbone']}_{c_datetime}")
         os.makedirs(self.models_save_path, exist_ok=True)
 
         self.logfile_path = osp.join(self.models_save_path, "train.log")
@@ -111,8 +111,8 @@ class VideoClassifier():
         log_file = open(self.logfile_path, mode="a", buffering=1, encoding="utf-8")
         epoch_train_log_callback = tf.keras.callbacks.LambdaCallback(
             on_epoch_end=lambda epoch, logs: log_file.write(
-                f"epoch: {epoch}, loss: {logs["loss"]}, accuracy: {logs["categorical_accuracy"]}, "
-                f"val_loss: {logs["val_loss"]}, val_accuracy: {logs["val_categorical_accuracy"]}\n"),
+                f"epoch: {epoch}, loss: {logs['loss']}, accuracy: {logs['categorical_accuracy']}, "
+                f"val_loss: {logs['val_loss']}, val_accuracy: {logs['val_categorical_accuracy']}\n"),
             on_train_end=lambda logs: log_file.close())
 
         def _update_initial_epoch(epoch):
@@ -139,7 +139,7 @@ class VideoClassifier():
             self.model.optimizer.lr = self.config["optimizer"]["args"]["learning_rate"]
         else:
             self.logger.info("Cold start training")
-            model_name = f"{self.config["backbone"]}_video_clsf"
+            model_name = f"{self.config['backbone']}_video_clsf"
 
             self.model = build_video_clsf_model(model_name, self.backbone_model, self.MAX_FRAMES,
                                                 self.img_size, self.gru_units, self.n_classes)

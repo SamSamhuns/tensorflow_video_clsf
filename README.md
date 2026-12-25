@@ -61,10 +61,10 @@ The video data must be organized in the following format:
 # check for help
 python extract_frames_from_video_dataset.py -h
 # general cmd fmt
-python extract_frames_from_video_dataset.py -sd DATA_SRC_DIR -td DATA_SINK_DIR -mf MAX_FRAMES_TO_EXTRACT -rs RESHAPE_SIZE
+python extract_frames_from_video_dataset.py --sd DATA_SRC_DIR --td DATA_SINK_DIR --mf MAX_FRAMES_TO_EXTRACT --rs RESHAPE_WIDTH RESHAPE_HEIGHT
 # extract frames from videos in data/videos where max frames to extract is 20 and reshape size is 360,360
-# -mt uses multiprocessing with 20 processes (num processes can be changed inside file)
-python extract_frames_from_video_dataset.py -sd data/videos -tf data/extracted_frames -mf 20 -rs 360 360 -mt
+# --mt uses multiprocessing with 20 processes (num processes can be changed inside file)
+python extract_frames_from_video_dataset.py --sd data/videos --td data/extracted_frames --mf 20 --rs 360 360 --mt
 ```
 
 ## Train
@@ -76,7 +76,13 @@ Train, val and test directories must contain files in npz format that contain an
 3.  Run train cmd 
 
 ```shell
-python train.py -cfg config/CFG_FILE.json
+python train.py --cfg config/CFG_FILE.json
+```
+
+The `resnet50_places365` backbone needs the model file `utils/places365/resnet50_places365.h5`, which is not in this repository. Keras 3 cannot load a SavedModel directory. Convert it with TensorFlow 2.15 or older:
+
+```shell
+python -c "import tensorflow as tf; tf.keras.models.load_model('SAVEDMODEL_DIR', compile=False).save('utils/places365/resnet50_places365.h5')"
 ```
 
 Saved checkpoints will be present in `['trainer']['save_dir']` directory (By default `checkpoints`) along with the `config.json` file that was used for training.
@@ -84,7 +90,7 @@ Saved checkpoints will be present in `['trainer']['save_dir']` directory (By def
 ## Test
 
 ```shell
-python test.py -cfg PATH_TO_CONFIG -mp SAVEDMODEL_CKPT_DIR_PATH
+python test.py --cfg PATH_TO_CONFIG --mp KERAS_CKPT_PATH
 ```
 
 Test results will be saved in `['trainer']['log_dir']` directory (By default `logs`). (Can be changed through the json config file)
