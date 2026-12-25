@@ -38,7 +38,7 @@ pip install -r requirements.txt
 To use conda environment: (Sets the cuda libs and cudatoolkit automatically, but cuda drivers must be set up manually if not already)
 
 ```shell
-conda create --name tf_gpu tensorflow-gpu python=3.8 -y
+conda create --name tf_gpu tensorflow-gpu python=3.12 -y
 conda activate tf_gpu
 while read requirement; do conda install --yes $requirement; done < requirements.txt
 ```
